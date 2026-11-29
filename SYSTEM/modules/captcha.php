@@ -27,7 +27,7 @@ if(!@session_start(['use_strict_mode' => 1])) {
     exit('Captcha session unavailable');
 }
 
-require_once dirname(__DIR__) . '/salt.php';
+require_once __DIR__ . '/salt.gen.php';
 
 // You can customize your captcha settings here
 

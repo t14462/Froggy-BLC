@@ -1271,6 +1271,14 @@ function postComment() {
     unset($_SESSION['captcha']);
 }
 
+function validNewPasswordLength(string $password): bool {
+    if(!mb_check_encoding($password, 'UTF-8')) {
+        return false;
+    }
+    $length = mb_strlen($password, 'UTF-8');
+    return $length >= 8 && $length <= 40;
+}
+
 function loginPost() {
 
     global $safePost, $errmsg, $ip, $userAgent, $cred, $mySalt;
@@ -1288,9 +1296,10 @@ function loginPost() {
         return;
     }
 
-    $passwordLength = strlen($password);
-    if($passwordLength < 8 || $passwordLength > 40) {
-        $errmsg = "<h1>ОШИБКА.</h1><p class='big'><strong>Размер пароля должен быть от 8 до 40 байт.</strong></p>";
+    // Существующие пароли могли быть приняты по длине в байтах.
+    $passwordBytes = strlen($password);
+    if(($passwordBytes < 8 || $passwordBytes > 40) && !validNewPasswordLength($password)) {
+        $errmsg = "<h1>ОШИБКА.</h1><p class='big'><strong>Пароль должен содержать от 8 до 40 символов.</strong></p>";
         return;
     }
 
@@ -1568,7 +1577,7 @@ function registerp() {
         $errmsg = "<h1>ОШИБКА.</h1><p class='big'><strong>Пароль и проверка не совпадают!</strong></p>";
     } elseif($password1 === $username) {
         $errmsg = "<h1>ОШИБКА.</h1><p class='big'><strong>Имя и пароль не должны совпадать!</strong></p>";
-    } elseif(!$uppercase || !$lowercase || !$number || !$specialChars || strlen($password1) < 8 || strlen($password1) > 40) {
+    } elseif(!validNewPasswordLength($password1) || !$uppercase || !$lowercase || !$number || !$specialChars) {
         $errmsg = '<h1>ОШИБКА.</h1><p class="big"><strong>Пароль должен содержать 8-40 символов, включая заглавную букву, цифру и специальный символ.</strong></p>';
     } else {
 
@@ -1829,7 +1838,7 @@ function userHashCalcp() {
             $errmsg = "<h1>ОШИБКА.</h1><p class='big'><strong>Пароль и проверка не совпадают!</strong></p>";
         } elseif($password1 === $username) {
             $errmsg = "<h1>ОШИБКА.</h1><p class='big'><strong>Имя и пароль не должны совпадать!</strong></p>";
-        } elseif(!$uppercase || !$lowercase || !$number || !$specialChars || strlen($password1) < 8 || strlen($password1) > 40) {
+        } elseif(!validNewPasswordLength($password1) || !$uppercase || !$lowercase || !$number || !$specialChars) {
             $errmsg = '<h1>ОШИБКА.</h1><p class="big"><strong>Пароль должен содержать 8-40 символов, включая заглавную букву, цифру и специальный символ.</strong></p>';
         } else {
 

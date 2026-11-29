@@ -21,7 +21,6 @@ if(!in_array($server_ip, ['127.0.0.1'], true)) {
 
 # DO NOT DELETE!
 $cred['dummy'] = "0<!!!>6f2d8413fc885ef73fcd4166ee768d8664b74e539701b1a7033493517543abf625cc807bbe6dfea3a818785fece241ac3d0d168bd03c570bb6acffd56f66ae7c";
-$mySalt = 0;
 
 
 
@@ -158,7 +157,7 @@ try {
         fclose($credentialsLock);
     }
 }
-require_once "SYSTEM/salt.php";
+require_once "SYSTEM/modules/salt.gen.php";
 
 require_once "SYSTEM/modules/mobile-detect.php";
 require_once "SYSTEM/modules/post-get-filter.php";
@@ -183,7 +182,5 @@ require_once "SYSTEM/modules/addons.php";
 $suffixTpl = $printpgvar ?? $sMobile;
 
 require_once "TEMPLATES/".loadTplSess()."/tpl".$suffixTpl.".php";
-
-require_once "SYSTEM/modules/salt.gen.php";
 
 ob_end_flush();
