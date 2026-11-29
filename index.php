@@ -111,11 +111,7 @@ ob_start();
 
 
 
-$is_https = (
-    (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ||
-    (isset($_SERVER['HTTP_X_FORWARDED_PROTO']) && $_SERVER['HTTP_X_FORWARDED_PROTO'] === 'https') ||
-    (isset($_SERVER['SERVER_PORT']) && (int)$_SERVER['SERVER_PORT'] === 443)
-);
+$is_https = in_array(strtolower((string)($_SERVER['HTTPS'] ?? '')), ['on', '1'], true);
 
 if(!$is_https) {
     $httpHost = $_SERVER['HTTP_HOST'] ?? $serverName;
