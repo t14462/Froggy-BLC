@@ -1142,7 +1142,7 @@ function pageEdit() {
         <p>Для добавления <strong>рамки</strong> изображению &mdash; укажите его <strong>Alt</strong></p>
         <p>Доступны также Шаблоны <strong>{{clear}}</strong> и <strong>{{nobr|ТЕКСТ}}</strong></p>
         <p><strong>{{download|DATABASE/fupload/Example.zip}}</strong>&nbsp;&mdash; Используйте это для вставки URL загрузок.</p>
-        <p>Для вставки Тире используйте \" -- \" (без кавычек, с пробелами по краям)</p>
+        <p>Для вставки Тире используйте \" -- \" (без кавычек, с пробелами по краям), или скопируйте: &mdash;</p>
         <p><strong>{{lambda}} FROG!!!</strong></p>";
 
         $line = str_replace("<!2!>", "<!2!>\n", $line);
