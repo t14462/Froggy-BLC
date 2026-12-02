@@ -1861,13 +1861,17 @@ function nredir() {
 
 function commPgCntRecalc() {
 
-    global $checkpermission, $idcache, $errmsg;
+    global $checkpermission, $idcache, $errmsg, $ispageexist;
 
     /// $idcache[$numgen - 1];
 
     $numgen = seoNumGet();
 
-    if($checkpermission < 2) {
+    if(!$ispageexist) {
+        
+        $errmsg = pnotfound();
+
+    } elseif($checkpermission < 2) {
 
         $errmsg = pforbidden();
 
