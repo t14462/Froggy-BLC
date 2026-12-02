@@ -1673,7 +1673,7 @@ function pobyava() {
                 $html = parseContentHtml($checkObstring);
 
                 if($html !== false) {
-                    $html = replaceSemanticSpans($html);
+                    // $html = replaceSemanticSpans($html);
                     $parsedObstring = $html->save();
                 }
             } catch(Throwable $e) {
