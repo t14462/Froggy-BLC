@@ -1184,8 +1184,8 @@ function commentReply() {
         return false;
     }
 
-    $currentPage = intdiv($lineNumber, 8);
-    $lastPage = calcTotPages($pageId, 8);
+    $currentPage = intdiv($lineNumber, COMMENT_THREADS_PER_PAGE);
+    $lastPage = calcTotPages($pageId, COMMENT_THREADS_PER_PAGE);
     $requestedPage = $safePost['commpage'] ?? null;
     if(!is_int($requestedPage)) {
         $commentPage = $currentPage;
@@ -1260,7 +1260,7 @@ function postComment() {
 
     $commentPage = 0;
     $updatePages = static function () use ($lineNumber, $pageId, &$commentPage): void {
-        $commentPage = calcTotPages2($lineNumber + 1, $pageId, 8, true);
+        $commentPage = calcTotPages2($lineNumber + 1, $pageId, COMMENT_THREADS_PER_PAGE, true);
     };
     if(!publishComment($pageId, $commentId, $draft, $updatePages)) {
         return false;

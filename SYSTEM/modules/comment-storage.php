@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 if(!defined('SECURE_ACCESS')) { die('Direct access not permitted'); }
 
+const COMMENT_THREADS_PER_PAGE = 7;
+
 function prepareCommentWrite(string $pageId, bool $create = false, ?int &$failureStatus = null, ?float $expectedVersion = null): bool {
     global $idcache, $pgaddrcache, $query;
 

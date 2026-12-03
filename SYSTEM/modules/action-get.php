@@ -523,7 +523,7 @@ function pageload(): bool {
 
             /// $tplcomments .= "";
 
-            $commlimit = 8;
+            $commlimit = COMMENT_THREADS_PER_PAGE;
 
             $total_commpages = calcTotPages($commaddr, $commlimit);
 
@@ -678,10 +678,7 @@ function commentRemove() {
         if($pgcommnum >= 0 && in_array($commaddr, $idcache, true)
             && prepareCommentWrite($commaddr, failureStatus: $failureStatus)) {
 
-            ///$commpage = ceil(($pgcommnum + 1) / 8) - 1; // Используем номер строки для вычисления страницы
-
-            /// То-же самое, но проще.
-            $commpage = intdiv($pgcommnum, 8); // при 0-based индексе
+            $commpage = intdiv($pgcommnum, COMMENT_THREADS_PER_PAGE);
 
             $filesource = openFileOrDie("DATABASE/comments/".$commaddr . ".src." . getmypid(), 'rb');
 
