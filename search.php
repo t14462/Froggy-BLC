@@ -21,6 +21,7 @@ define('SECURE_ACCESS', true);
     $searchTooLong = $validUtf8 && mb_strlen($searchValue, 'UTF-8') > $searchMaxLength;
     $segments = [];
     $searchQuotesError = false;
+    $threeDots = '(?<!\.)\.{3}(?!\.)';
     if($validUtf8 && !$searchTooLong) {
         // Вне кавычек — отдельные слова, внутри парных кавычек — цельная фраза.
         preg_match_all(
@@ -36,11 +37,13 @@ define('SECURE_ACCESS', true);
             }
             $segment = $token['phrase'] ?? $token['angle'] ?? $token['smart'] ?? $token['word'];
             $segment = trim(preg_replace('/[\s\p{Z}]+/u', ' ', $segment) ?? '');
-            if($segment !== '') $segments[] = $segment;
+            if($segment !== '') {
+                $segments[] = preg_replace('~'.$threeDots.'~', '…', $segment) ?? $segment;
+            }
         }
     }
     $searchCanRun = !$searchTooLong && !$searchQuotesError && $validUtf8 && $segments !== []
-        && mb_strlen(implode(' ', $segments), 'UTF-8') >= $searchMinLength
+        && mb_strlen(str_replace('…', '...', implode(' ', $segments)), 'UTF-8') >= $searchMinLength
         && (!isset($_GET['pgnum']) || is_string($_GET['pgnum']));
 
     $view = $searchTooLong ? 'too-long' : ($searchQuotesError ? 'quotes-error' : 'start');
@@ -80,6 +83,7 @@ define('SECURE_ACCESS', true);
                         'е' => '[её]', 'ё' => '[её]', 'Е' => '[её]', 'Ё' => '[её]',
                         '\-' => '[' . $proseHyphen . '-]',
                         '—' => '(?:—|' . $proseDash . ')',
+                        '…' => '(?:…|' . $threeDots . ')',
                     ]);
                     // Объединяем повторы без учёта регистра, сохраняя исходное выражение.
                     $key = mb_convert_case($expression, MB_CASE_FOLD_SIMPLE, 'UTF-8');
@@ -214,7 +218,7 @@ REGEX,
 
                     $fragments = [];
                     foreach($merged as [$start, $end]) {
-                        // Подсвечиваем только исходный текст: многоточия не участвуют в поиске.
+                        // Многоточия для обозначения обрезки добавляем после подсветки.
                         $fragments[] = $highlight(trim(mb_substr($body, $start, $end - $start, 'UTF-8')));
                     }
 
@@ -339,7 +343,8 @@ REGEX,
             <svg class="search-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" /><path d="m16 16 4.5 4.5" /></svg>
             <input type="text" id="search-query" name="search"
                    value="<?= $escape($searchValue) ?>"
-                   placeholder="Какие страницы вы ищете?" minlength="<?= $searchMinLength ?>" maxlength="<?= $searchMaxLength ?>" required
+                   pattern=".{<?= $searchMinLength ?>,}|.*….*"
+                   placeholder="Какие страницы вы ищете?" maxlength="<?= $searchMaxLength ?>" required
                    aria-describedby="search-hint" />
             <button type="submit">Найти <svg class="arrow-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 12h16m-6-6 6 6-6 6" /></svg></button>
         </div>
